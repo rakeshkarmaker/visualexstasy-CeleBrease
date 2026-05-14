@@ -128,7 +128,7 @@ export default function PlansGrid({ plans }: PlansGridProps) {
                             <div
                                 key={plan.id}
                                 className={cn(
-                                    "p-1 rounded-2xl shadow-lg transition-all duration-500 ease-out bg-white flex flex-col hover:bg-linear-to-r hover:from-primary hover:to-secondary",
+                                    "p-1 rounded-2xl shadow-lg transition-transform duration-300 ease-in-out hover:scale-105 cursor-pointer bg-white flex flex-col hover:bg-linear-to-r hover:from-primary hover:to-secondary",
                                 )}
                             >
                                 <div className="flex-1 p-6 bg-white flex flex-col gap-6 rounded-xl">
