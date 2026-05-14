@@ -1,7 +1,34 @@
+"use client";
+
 import { GiftCard } from "@/components/icons";
+import { subscribeNewsletter } from "@/lib/api";
+import { useState } from "react";
 import Link from "next/link";
 
 export default function CallToAction() {
+    const [email, setEmail] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [message, setMessage] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
+
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        setLoading(true);
+        setMessage(null);
+        setError(null);
+
+        try {
+            await subscribeNewsletter({ email });
+            setEmail("");
+            setMessage("Thanks for subscribing. Check your inbox for updates.");
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Failed to subscribe. Please try again.");
+        } finally {
+            setLoading(false);
+        }
+    }
+
     return (
         <section
             style={{
@@ -23,13 +50,26 @@ export default function CallToAction() {
                         </p>
                     </div>
                 </div>
-                <div className="space-y-2">
-                    <div className="h-14 pl-6 pr-1.75 bg-white/20 text-white/60 rounded-full flex items-center">
-                        <input type="text" placeholder="Enter your email" className="flex-1 outline-none" />
-                        <button className="bg-white text-black px-6 py-2.25 rounded-full font-semibold flex items-center gap-2">
-                            Subscribe
+                <div className="space-y-2 w-full max-w-xl">
+                    <form onSubmit={handleSubmit} className="h-14 pl-6 pr-1.75 bg-white/20 text-white/60 rounded-full flex items-center gap-3">
+                        <input
+                            type="email"
+                            placeholder="Enter your email"
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
+                            className="flex-1 bg-transparent outline-none text-white placeholder:text-white/60"
+                            required
+                        />
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="bg-white text-black px-6 py-2.25 rounded-full font-semibold flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                        >
+                            {loading ? "Subscribing..." : "Subscribe"}
                         </button>
-                    </div>
+                    </form>
+                    {message ? <p className="text-sm text-white/90 text-center lg:text-left">{message}</p> : null}
+                    {error ? <p className="text-sm text-red-200 text-center lg:text-left">{error}</p> : null}
                     <p className="text-center lg:text-left">
                         <span className="text-white/60">By clicking submit, you agree to our</span>{" "}
                         <Link href="/terms" className="font-medium underline">
